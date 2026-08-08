@@ -1,0 +1,35 @@
+@startuml Binary_State_Diagram
+!pragma layout smetana
+title Binary Detector State Diagram\n(must begin and end with 1)
+skinparam state {
+  BackgroundColor<<accepting>> LightGreen
+  BackgroundColor<<dead>> LightPink
+}
+
+[*] --> BinaryStartState
+
+state BinaryStartState
+state BinaryLastOneState <<accepting>>
+state BinaryLastZeroState
+state BinaryDeadState <<dead>>
+
+BinaryStartState --> BinaryLastOneState : "1"
+BinaryStartState --> BinaryDeadState : otherwise
+
+BinaryLastOneState --> BinaryLastOneState : "1"
+BinaryLastOneState --> BinaryLastZeroState : "0"
+BinaryLastOneState --> BinaryDeadState : otherwise
+
+BinaryLastZeroState --> BinaryLastZeroState : "0"
+BinaryLastZeroState --> BinaryLastOneState : "1"
+BinaryLastZeroState --> BinaryDeadState : otherwise
+
+BinaryDeadState --> BinaryDeadState : any token
+
+note right of BinaryLastOneState
+  Only accepting state.
+  Ensures input ends with 1
+  and contains only 0/1 after a leading 1.
+end note
+
+@enduml

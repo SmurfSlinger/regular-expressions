@@ -1,0 +1,29 @@
+@startuml Integer_State_Diagram
+!pragma layout smetana
+title Integer Detector State Diagram
+skinparam state {
+  BackgroundColor<<accepting>> LightGreen
+  BackgroundColor<<dead>> LightPink
+}
+
+[*] --> IntegerStartState
+
+state IntegerStartState
+state IntegerDigitsState <<accepting>>
+state IntegerDeadState <<dead>>
+
+IntegerStartState --> IntegerDigitsState : 1-9
+IntegerStartState --> IntegerDeadState : otherwise\n(0, letters, signs, ...)
+
+IntegerDigitsState --> IntegerDigitsState : 0-9
+IntegerDigitsState --> IntegerDeadState : otherwise
+
+IntegerDeadState --> IntegerDeadState : any token
+
+note right of IntegerDigitsState
+  Only accepting state.
+  Empty input stays in Start → reject.
+  "0" and leading zeros rejected from Start.
+end note
+
+@enduml

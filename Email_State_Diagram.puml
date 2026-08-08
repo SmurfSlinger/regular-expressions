@@ -1,0 +1,47 @@
+@startuml Email_State_Diagram
+!pragma layout smetana
+title Email Detector State Diagram\n(part1@part2.part3 — assignment language)
+skinparam state {
+  BackgroundColor<<accepting>> LightGreen
+  BackgroundColor<<dead>> LightPink
+}
+
+[*] --> EmailStartState
+
+state EmailStartState
+state EmailPart1State
+state EmailNeedPart2State
+state EmailPart2State
+state EmailNeedPart3State
+state EmailPart3State <<accepting>>
+state EmailDeadState <<dead>>
+
+EmailStartState --> EmailDeadState : space or "@"
+EmailStartState --> EmailPart1State : otherwise
+
+EmailPart1State --> EmailDeadState : space
+EmailPart1State --> EmailNeedPart2State : "@"
+EmailPart1State --> EmailPart1State : otherwise\n(including ".")
+
+EmailNeedPart2State --> EmailDeadState : space, "@", or "."
+EmailNeedPart2State --> EmailPart2State : otherwise
+
+EmailPart2State --> EmailDeadState : space or "@"
+EmailPart2State --> EmailNeedPart3State : "."
+EmailPart2State --> EmailPart2State : otherwise
+
+EmailNeedPart3State --> EmailDeadState : space, "@", or "."
+EmailNeedPart3State --> EmailPart3State : otherwise
+
+EmailPart3State --> EmailDeadState : space, "@", or "."
+EmailPart3State --> EmailPart3State : otherwise
+
+EmailDeadState --> EmailDeadState : any token
+
+note right of EmailPart3State
+  Only accepting state.
+  Exactly one '@', exactly one '.' after '@'.
+  Spaces forbidden; no RFC domain rules.
+end note
+
+@enduml

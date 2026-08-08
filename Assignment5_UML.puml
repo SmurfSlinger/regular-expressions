@@ -1,0 +1,145 @@
+@startuml Assignment5_UML
+!pragma layout smetana
+title CS-5700 Assignment 5 — Class Diagram (State + Template Method)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+interface State <<State>> {
+  + next(token: String): State
+  + isAccepting(): Boolean
+}
+
+abstract class StateMachineDetector <<Context / Template Method>> {
+  # {abstract} initialState(): State
+  # preValidate(input: String): Boolean
+  + {final} matches(input: String): Boolean
+}
+
+class CharacterClasses <<utility>> {
+  {static} - DIGITS: Set<String>
+  {static} - NON_ZERO_DIGITS: Set<String>
+  {static} - UPPERCASE: Set<String>
+  {static} - PASSWORD_SPECIALS: Set<String>
+  {static} + isDigit(token: String): Boolean
+  {static} + isNonZeroDigit(token: String): Boolean
+  {static} + isUppercase(token: String): Boolean
+  {static} + isPasswordSpecial(token: String): Boolean
+  {static} + isSpace(token: String): Boolean
+}
+
+class IntegerDetector <<Context>>
+class FloatingPointDetector <<Context>>
+class BinaryDetector <<Context>>
+class EmailDetector <<Context>>
+class PasswordDetector <<Context>>
+
+StateMachineDetector <|-- IntegerDetector
+StateMachineDetector <|-- FloatingPointDetector
+StateMachineDetector <|-- BinaryDetector
+StateMachineDetector <|-- EmailDetector
+StateMachineDetector <|-- PasswordDetector
+
+StateMachineDetector o--> State : current state\n(during matches)
+
+' --- Integer concrete states ---
+object IntegerStartState <<Concrete State>>
+object IntegerDigitsState <<Concrete State>>
+object IntegerDeadState <<Concrete State>>
+State <|.. IntegerStartState
+State <|.. IntegerDigitsState
+State <|.. IntegerDeadState
+IntegerDetector ..> IntegerStartState : initialState()
+
+' --- Float concrete states ---
+object FloatStartState <<Concrete State>>
+object FloatLeadingZeroState <<Concrete State>>
+object FloatIntegerDigitsState <<Concrete State>>
+object FloatNeedFractionDigitState <<Concrete State>>
+object FloatFractionDigitsState <<Concrete State>>
+object FloatDeadState <<Concrete State>>
+State <|.. FloatStartState
+State <|.. FloatLeadingZeroState
+State <|.. FloatIntegerDigitsState
+State <|.. FloatNeedFractionDigitState
+State <|.. FloatFractionDigitsState
+State <|.. FloatDeadState
+FloatingPointDetector ..> FloatStartState : initialState()
+
+' --- Binary concrete states ---
+object BinaryStartState <<Concrete State>>
+object BinaryLastOneState <<Concrete State>>
+object BinaryLastZeroState <<Concrete State>>
+object BinaryDeadState <<Concrete State>>
+State <|.. BinaryStartState
+State <|.. BinaryLastOneState
+State <|.. BinaryLastZeroState
+State <|.. BinaryDeadState
+BinaryDetector ..> BinaryStartState : initialState()
+
+' --- Email concrete states ---
+object EmailStartState <<Concrete State>>
+object EmailPart1State <<Concrete State>>
+object EmailNeedPart2State <<Concrete State>>
+object EmailPart2State <<Concrete State>>
+object EmailNeedPart3State <<Concrete State>>
+object EmailPart3State <<Concrete State>>
+object EmailDeadState <<Concrete State>>
+State <|.. EmailStartState
+State <|.. EmailPart1State
+State <|.. EmailNeedPart2State
+State <|.. EmailPart2State
+State <|.. EmailNeedPart3State
+State <|.. EmailPart3State
+State <|.. EmailDeadState
+EmailDetector ..> EmailStartState : initialState()
+
+' --- Password concrete states ---
+object PasswordNoneState <<Concrete State>>
+object PasswordCapitalOnlyState <<Concrete State>>
+object PasswordSpecialLastState <<Concrete State>>
+object PasswordSpecialNotLastState <<Concrete State>>
+object PasswordBothLastSpecialState <<Concrete State>>
+object PasswordBothNotLastSpecialState <<Concrete State>>
+State <|.. PasswordNoneState
+State <|.. PasswordCapitalOnlyState
+State <|.. PasswordSpecialLastState
+State <|.. PasswordSpecialNotLastState
+State <|.. PasswordBothLastSpecialState
+State <|.. PasswordBothNotLastSpecialState
+PasswordDetector ..> PasswordNoneState : initialState()
+
+CharacterClasses <.. IntegerStartState
+CharacterClasses <.. IntegerDigitsState
+CharacterClasses <.. FloatStartState
+CharacterClasses <.. FloatIntegerDigitsState
+CharacterClasses <.. FloatNeedFractionDigitState
+CharacterClasses <.. FloatFractionDigitsState
+CharacterClasses <.. EmailStartState
+CharacterClasses <.. EmailPart1State
+CharacterClasses <.. EmailNeedPart2State
+CharacterClasses <.. EmailPart2State
+CharacterClasses <.. EmailNeedPart3State
+CharacterClasses <.. EmailPart3State
+CharacterClasses <.. PasswordNoneState
+CharacterClasses <.. PasswordCapitalOnlyState
+CharacterClasses <.. PasswordSpecialLastState
+CharacterClasses <.. PasswordSpecialNotLastState
+CharacterClasses <.. PasswordBothLastSpecialState
+CharacterClasses <.. PasswordBothNotLastSpecialState
+
+note right of StateMachineDetector
+  Template Method:
+  matches() = fixed algorithm
+  (preValidate → initialState →
+   one-char String tokens → next →
+   isAccepting)
+  Hooks: initialState(), preValidate()
+end note
+
+note bottom of PasswordDetector
+  Overrides preValidate:
+  rejects length < 8
+  (not counted in the state machine)
+end note
+
+@enduml

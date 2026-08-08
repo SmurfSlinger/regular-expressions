@@ -1,0 +1,44 @@
+@startuml FloatingPoint_State_Diagram
+!pragma layout smetana
+title Floating-Point Detector State Diagram
+skinparam state {
+  BackgroundColor<<accepting>> LightGreen
+  BackgroundColor<<dead>> LightPink
+}
+
+[*] --> FloatStartState
+
+state FloatStartState
+state FloatLeadingZeroState
+state FloatIntegerDigitsState
+state FloatNeedFractionDigitState
+state FloatFractionDigitsState <<accepting>>
+state FloatDeadState <<dead>>
+
+FloatStartState --> FloatNeedFractionDigitState : "."
+FloatStartState --> FloatLeadingZeroState : "0"
+FloatStartState --> FloatIntegerDigitsState : 1-9
+FloatStartState --> FloatDeadState : otherwise
+
+FloatLeadingZeroState --> FloatNeedFractionDigitState : "."
+FloatLeadingZeroState --> FloatDeadState : otherwise
+
+FloatIntegerDigitsState --> FloatIntegerDigitsState : 0-9
+FloatIntegerDigitsState --> FloatNeedFractionDigitState : "."
+FloatIntegerDigitsState --> FloatDeadState : otherwise
+
+FloatNeedFractionDigitState --> FloatFractionDigitsState : 0-9
+FloatNeedFractionDigitState --> FloatDeadState : otherwise
+
+FloatFractionDigitsState --> FloatFractionDigitsState : 0-9
+FloatFractionDigitsState --> FloatDeadState : otherwise
+
+FloatDeadState --> FloatDeadState : any token
+
+note right of FloatFractionDigitsState
+  Only accepting state.
+  Requires exactly one '.' with ≥1 digit after it.
+  Leading zero must be followed by '.'.
+end note
+
+@enduml
